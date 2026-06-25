@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Comunicador AAC — 300</title>
+    <style>
+        :root {
+            --primary: #1565c0;
+            --primary-dark: #0d47a1;
+            --secondary: #e3f2fd;
+            --background: #f4f8ff;
+            --text: #333;
+            --text-light: #666;
+            --danger: #f44336;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --border: #ddd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--background);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 16px;
+            color: var(--text);
+        }
+
+        .app {
+            width: 100%;
+            max-width: 600px;
+            padding: 24px;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .mode-indicator {
+            background: var(--secondary);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .display-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        #display {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 28px 20px;
+            border-radius: 16px;
+            min-height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 600;
+            line-height: 1.4;
+            word-break: break-word;
+            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.2);
+        }
+
+        .display-number {
+            position: absolute;
+            top: -10px;
+            left: 16px;
+            background: var(--warning);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: var(--primary);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .settings-panel {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .setting-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .setting-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        input[type="range"] {
+            width: 150px;
+        }
+
+        .custom-section {
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: #f0f7ff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            color: var(--text-light);
+            margin-top: 16px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            display: block;
+            font-weight: bold;
+            font-size: 16px;
+            color: var(--primary);
+        }
+
+        .emoji-display {
+            font-size: 56px;
+            line-height: 1;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 24px;
+            color: var(--text-light);
+            font-size: 12px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 520px) {
+            .app {
+                padding: 16px;
+            }
+            
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            #display {
+                font-size: 20px;
+                padding: 24px 16px;
+                min-height: 120px;
+            }
+            
+            .setting-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            input[type="range"] {
+                width: 100%;
+            }
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            margin: 12px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="app" role="application" aria-label="Comunicador AAC">
+        <header>
+            <h1>Comunicador AAC — 300</h1>
+            <div class="subtitle">Sistema de comunicación aumentativa y alternativa</div>
+        </header>
+
+        <div class="mode-indicator" id="modeLabel">Modo: Frases</div>
+
+        <div class="display-container">
+            <div class="display-number" id="itemCounter">1/300</div>
+            <div id="display" aria-live="polite">Hola</div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <div class="controls-grid" role="group" aria-label="Navegación principal">
+            <button onclick="prevItem()" class="btn-secondary">◀ Anterior</button>
+            <button onclick="speakCurrent()" class="btn-primary">🔊 Hablar</button>
+            <button onclick="nextItem()" class="btn-secondary">Siguiente ▶</button>
+        </div>
+
+        <div class="action-buttons" role="group" aria-label="Acciones principales">
+            <button onclick="changeMode()" class="btn-secondary">🔄 Cambiar modo</button>
+            <button onclick="toggleFavorite()" class="btn-success" id="favButton">⭐ Agregar favorito</button>
+            <button onclick="showFavorites()" class="btn-secondary" id="showFavButton">📚 Ver favoritos</button>
+            <button onclick="clearAllData()" class="btn-danger">🗑️ Limpiar datos</button>
+        </div>
+
+        <div class="settings-panel">
+            <div class="setting-row">
+                <label class="setting-label">🔊 Volumen</label>
+                <input id="volumeSlider" type="range" min="0" max="100" value="100" oninput="updateVolume(this.value)">
+                <span id="volumeValue">100%</span>
+            </div>
+            <div class="setting-row">
+                <label class="setting-label">
+                    <input type="checkbox" id="autoSpeakToggle" onchange="toggleAutoSpeak()">
+                    🔊 Auto-hablar
+                </label>
+                <label class="setting-label">
+                    <input type="checkbox" id="vibrateToggle" onchange="toggleVibrate()">
+                    📳 Vibrar
+                </label>
+            </div>
+        </div>
+
+        <div class="custom-section">
+            <h3 style="margin-bottom: 12px; color: var(--primary);">Frase personalizada</h3>
+            <div class="input-group">
+                <input type="text" id="customInput" placeholder="Escribe tu frase aquí...">
+                <button onclick="saveCustomPhrase()" class="btn-primary">💾 Guardar</button>
+            </div>
+            <div class="input-group">
+                <button onclick="deleteCurrent()" class="btn-danger">❌ Eliminar actual</button>
+                <button onclick="editCurrent()" class="btn-secondary">✏️ Editar actual</button>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-value" id="favoritesCount">0</span>
+                Favoritos
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="customCount">0</span>
+                Personalizadas
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="totalCount">300</span>
+                Total frases
+            </div>
+        </div>
+
+        <footer>
+            Los datos se guardan localmente en tu dispositivo. Presiona F12 para ver la consola de desarrollo.
+        </footer>
+    </div>
+
+    <div class="toast" id="toast" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+    <script>
+        // ============ DATOS REDUCIDOS A 300 ============
+        const DATASETS = {
+            phrases: [
+                "Hola", "Buenos días", "Buenas tardes", "Buenas noches", "¿Cómo estás?",
+                "Bien, gracias", "Más o menos", "No muy bien", "Gracias", "Por favor",
+                "De nada", "Lo siento", "Perdón", "Disculpa", "Con permiso",
+                "Te quiero", "Te amo", "Te extraño", "Te necesito", "Me haces falta",
+                "¿Qué hora es?", "¿Qué día es hoy?", "¿Cómo te llamas?", "Me llamo...", "Mucho gusto",
+                "Tengo hambre", "Tengo sed", "Tengo frío", "Tengo calor", "Tengo sueño",
+                "Quiero comer", "Quiero beber", "Quiero dormir", "Quiero descansar", "Quiero salir",
+                "Me duele aquí", "No me siento bien", "Necesito ayuda", "Llama al médico", "Ayuda por favor",
+                "Sí", "No", "Tal vez", "Quizás", "Claro",
+                "No entiendo", "Repite por favor", "Habla más lento", "¿Puedes ayudarme?", "Necesito tiempo",
+                "Estoy feliz", "Estoy triste", "Estoy enojado", "Estoy cansado", "Estoy emocionado",
+                "Quiero ir al baño", "Necesito el baño", "¿Dónde está el baño?", "Baño por favor", "Urgente",
+                "Vamos", "Ven aquí", "Siéntate", "Levántate", "Espera",
+                "Cuidado", "Peligro", "Para", "Alto", "Silencio",
+                "¿Qué pasó?", "¿Por qué?", "¿Cuándo?", "¿Dónde?", "¿Cómo?",
+                "Más", "Menos", "Suficiente", "Bastante", "Demasiado",
+                "Ahora", "Luego", "Después", "Antes", "Siempre",
+                "Nunca", "A veces", "Frecuentemente", "Raramente", "Pronto",
+                "Aquí", "Allí", "Allá", "Cerca", "Lejos",
+                "Arriba", "Abajo", "Derecha", "Izquierda", "Adentro",
+                "Afuera", "Alrededor", "Entre", "Sobre", "Debajo",
+                "Grande", "Pequeño", "Mediano", "Alto", "Bajo",
+                "Largo", "Corto", "Ancho", "Angosto", "Pesado",
+                "Ligero", "Rápido", "Lento", "Fuerte", "Débil",
+                "Caliente", "Frío", "Tibio", "Húmedo", "Seco",
+                "Limpio", "Sucio", "Nuevo", "Viejo", "Bonito",
+                "Feo", "Bueno", "Malo", "Correcto", "Incorrecto",
+                "Fácil", "Difícil", "Simple", "Complicado", "Posible",
+                "Imposible", "Importante", "Necesario", "Útil", "Inútil",
+                "Feliz cumpleaños", "Feliz Navidad", "Feliz Año Nuevo", "Felicidades", "Salud",
+                "Te deseo lo mejor", "Que tengas un buen día", "Cuídate", "Nos vemos", "Hasta luego",
+                "Hasta pronto", "Hasta mañana", "Adiós", "Chao", "Hasta nunca",
+                "Por favor ayúdame", "No puedo hablar", "Necesito comunicarme", "Tengo algo que decir", "Escúchame",
+                "Tengo una idea", "Me gusta", "No me gusta", "Prefiero", "Quiero",
+                "Necesito", "Deseo", "Espero", "Sueño con", "Imagino",
+                "Creo que", "Pienso que", "Siento que", "Me parece que", "Opino que",
+                "Estoy de acuerdo", "No estoy de acuerdo", "Tal vez tengas razón", "No estoy seguro", "Déjame pensar",
+                "Mira", "Escucha", "Siente", "Prueba", "Huele",
+                "Familia", "Amigos", "Casa", "Trabajo", "Escuela",
+                "Comida", "Agua", "Aire", "Fuego", "Tierra",
+                "Amor", "Paz", "Felicidad", "Tristeza", "Esperanza",
+                "Fe", "Confianza", "Respeto", "Honestidad", "Humildad",
+                "Paciencia", "Perseverancia", "Valentía", "Fuerza", "Sabiduría",
+                "Aprendizaje", "Crecimiento", "Cambio", "Mejora", "Progreso",
+                "Éxito", "Fracaso", "Intento", "Esfuerzo", "Logro",
+                "Sueño", "Meta", "Propósito", "Motivación", "Inspiración",
+                "Arte", "Música", "Baile", "Pintura", "Escritura",
+                "Lectura", "Deporte", "Juego", "Diversión", "Entretenimiento",
+                "Naturaleza", "Animales", "Plantas", "Flores", "Árboles",
+                "Sol", "Luna", "Estrellas", "Cielo", "Nubes",
+                "Lluvia", "Viento", "Nieve", "Tormenta", "Arcoíris",
+                "Mar", "Río", "Lago", "Montaña", "Bosque",
+                "Ciudad", "Pueblo", "Calle", "Parque", "Jardín",
+                "Coche", "Autobús", "Tren", "Avión", "Barco",
+                "Tecnología", "Internet", "Teléfono", "Computadora", "Televisión",
+                "Libro", "Periódico", "Revista", "Carta", "Mensaje",
+                "Dinero", "Trabajo", "Tiempo", "Salud", "Educación",
+                "Derechos", "Libertad", "Justicia", "Igualdad", "Solidaridad",
+                "Comunidad", "Sociedad", "Cultura", "Tradición", "Innovación",
+                "Pasado", "Presente", "Futuro", "Historia", "Memoria",
+                "Vida", "Muerte", "Nacimiento", "Crecimiento", "Transformación",
+                "Belleza", "Verdad", "Bondad", "Compasión", "Empatía",
+                "Creatividad", "Curiosidad", "Imaginación", "Innovación", "Descubrimiento"
+            ],
+            
+            reflections: [
+                "Soy valioso/a", "Tengo derechos", "Mi voz importa", "Merezco respeto", "Puedo comunicarme",
+                "Soy fuerte", "Soy capaz", "Soy resistente", "Soy inteligente", "Soy creativo/a",
+                "Hoy es un nuevo día", "Cada día es una oportunidad", "Paso a paso", "Respira profundo", "Tómate tu tiempo",
+                "Mis sentimientos son válidos", "Está bien pedir ayuda", "No estoy solo/a", "Hay personas que me quieren", "Merezco amor",
+                "Los errores son aprendizaje", "El progreso no es lineal", "La paciencia es clave", "Pequeños logros cuentan", "Celebro mis avances",
+                "Mi cuerpo es mi templo", "Mi mente es poderosa", "Mi corazón es sabio", "Mi espíritu es libre", "Soy completo/a",
+                "Acepto lo que no puedo cambiar", "Cambio lo que puedo mejorar", "Diferencio lo importante", "Agradezco lo que tengo", "Deseo lo mejor",
+                "La comunicación es poder", "Mis palabras tienen valor", "Escucho con atención", "Expreso con claridad", "Conecto con otros",
+                "La calma vive en mí", "La paz es una decisión", "La alegría es contagiosa", "La esperanza me guía", "El amor me sostiene",
+                "Soy parte de algo mayor", "Contribuyo al mundo", "Dejo huella positiva", "Inspiro a otros", "Aprendo cada día",
+                "Las dificultades me fortalecen", "Los retos me hacen crecer", "Los obstáculos son temporales", "Las soluciones existen", "La ayuda llega",
+                "Confío en el proceso", "Confío en mí mismo/a", "Confío en los demás", "Confío en la vida", "Todo está bien",
+                "Me permito sentir", "Me permito descansar", "Me permito equivocarme", "Me permito brillar", "Me permito ser",
+                "Hoy elijo paz", "Hoy elijo amor", "Hoy elijo gratitud", "Hoy elijo crecimiento", "Hoy elijo ser feliz",
+                "Soy suficiente", "Tengo lo necesario", "Estoy en el lugar correcto", "Estoy en el momento preciso", "Todo está en orden",
+                "La vida es un regalo", "Cada momento es único", "Cada persona es especial", "Cada experiencia enseña", "Todo tiene propósito",
+                "Dejo ir lo que duele", "Abrazo lo que sana", "Suelto expectativas", "Acepto la realidad", "Fluyo con la vida",
+                "Mis límites son sanos", "Mis necesidades importan", "Mis sueños son posibles", "Mis metas son alcanzables", "Mi camino es único",
+                "La comunicación abre puertas", "La expresión libera", "El diálogo construye", "La escucha conecta", "Las palabras curan",
+                "Soy agente de cambio", "Soy portador de luz", "Soy creador de paz", "Soy sembrador de amor", "Soy ejemplo de superación"
+            ],
+            
+            emojis: [
+                { emoji: "😀", name: "cara feliz" }, { emoji: "😂", name: "cara con lágrimas de risa" },
+                { emoji: "🥲", name: "cara sonriente con lágrima" }, { emoji: "😊", name: "cara sonrojada" },
+                { emoji: "😇", name: "cara con halo" }, { emoji: "🙂", name: "cara ligeramente sonriente" },
+                { emoji: "🙃", name: "cara al revés" }, { emoji: "😉", name: "cara guiñando" },
+                { emoji: "😌", name: "cara aliviada" }, { emoji: "😍", name: "cara con ojos de corazón" },
+                { emoji: "🥰", name: "cara con corazones" }, { emoji: "😘", name: "cara enviando beso" },
+                { emoji: "😗", name: "cara besando" }, { emoji: "😙", name: "cara besando con ojos sonrientes" },
+                { emoji: "😚", name: "cara besando con ojos cerrados" }, { emoji: "😋", name: "cara saboreando comida" },
+                { emoji: "😛", name: "cara con lengua fuera" }, { emoji: "😝", name: "cara con lengua y ojos cerrados" },
+                { emoji: "😜", name: "cara guiñando con lengua" }, { emoji: "🤪", name: "cara loca" },
+                { emoji: "😎", name: "cara con lentes de sol" }, { emoji: "🤓", name: "cara de nerd" },
+                { emoji: "🧐", name: "cara con monóculo" }, { emoji: "🥳", name: "cara de fiesta" },
+                { emoji: "🥺", name: "cara suplicante" }, { emoji: "😢", name: "cara llorando" },
+                { emoji: "😭", name: "cara llorando fuerte" }, { emoji: "😤", name: "cara con vapor por la nariz" },
+                { emoji: "😡", name: "cara enojada" }, { emoji: "🤬", name: "cara con símbolos en la boca" },
+                { emoji: "🤯", name: "cabeza explotando" }, { emoji: "🥶", name: "cara congelada" },
+                { emoji: "🥵", name: "cara caliente" }, { emoji: "🥴", name: "cara mareada" },
+                { emoji: "😵", name: "cara aturdida" }, { emoji: "🤢", name: "cara con náuseas" },
+                { emoji: "🤮", name: "cara vomitando" }, { emoji: "🤧", name: "cara estornudando" },
+                { emoji: "😷", name: "cara con mascarilla" }, { emoji: "🤒", name: "cara con termómetro" },
+                { emoji: "🤕", name: "cara con venda" }, { emoji: "🤑", name: "cara con boca de dinero" },
+                { emoji: "🤠", name: "cara de vaquero" }, { emoji: "😈", name: "cara con cuernos sonriente" },
+                { emoji: "👿", name: "cara con cuernos enojada" }, { emoji: "👹", name: "ogro japonés" },
+                { emoji: "👺", name: "duende japonés" }, { emoji: "🤡", name: "cara de payaso" },
+                { emoji: "💩", name: "montón de caca" }, { emoji: "👻", name: "fantasma" },
+                { emoji: "💀", name: "calavera" }, { emoji: "☠️", name: "calavera con huesos" },
+                { emoji: "👽", name: "extraterrestre" }, { emoji: "👾", name: "monstruo de videojuegos" },
+                { emoji: "🤖", name: "robot" }, { emoji: "🎃", name: "calabaza de Halloween" },
+                { emoji: "😺", name: "gato sonriendo" }, { emoji: "😸", name: "gato sonriendo con ojos sonrientes" },
+                { emoji: "😹", name: "gato con lágrimas de risa" }, { emoji: "😻", name: "gato con ojos de corazón" },
+                { emoji: "😼", name: "gato con media sonrisa" }, { emoji: "😽", name: "gato besando" },
+                { emoji: "🙀", name: "gato asustado" }, { emoji: "😿", name: "gato llorando" },
+                { emoji: "😾", name: "gato enojado" }, { emoji: "🐶", name: "cara de perro" },
+                { emoji: "🐱", name: "cara de gato" }, { emoji: "🐭", name: "cara de ratón" },
+                { emoji: "🐹", name: "cara de hámster" }, { emoji: "🐰", name: "cara de conejo" },
+                { emoji: "🦊", name: "cara de zorro" }, { emoji: "🐻", name: "cara de oso" },
+                { emoji: "🐼", name: "cara de panda" }, { emoji: "🐨", name: "cara de koala" },
+                { emoji: "🐯", name: "cara de tigre" }, { emoji: "🦁", name: "cara de león" },
+                { emoji: "🐮", name: "cara de vaca" }, { emoji: "🐷", name: "cara de cerdo" },
+                { emoji: "🐸", name: "cara de rana" }, { emoji: "🐵", name: "cara de mono" },
+                { emoji: "🙈", name: "mono tapando ojos" }, { emoji: "🙉", name: "mono tapando oídos" },
+                { emoji: "🙊", name: "mono tapando boca" }, { emoji: "🐒", name: "mono" },
+                { emoji: "🐔", name: "gallina" }, { emoji: "🐧", name: "pingüino" },
+                { emoji: "🐦", name: "pájaro" }, { emoji: "🐤", name: "pollito" },
+                { emoji: "🐣", name: "pollito saliendo del huevo" }, { emoji: "🐥", name: "pollito de frente" },
+                { emoji: "🦆", name: "pato" }, { emoji: "🦅", name: "águila" },
+                { emoji: "🦉", name: "búho" }, { emoji: "🦇", name: "murciélago" },
+                { emoji: "🐺", name: "lobo" }, { emoji: "🐗", name: "jabalí" },
+                { emoji: "🐴", name: "cara de caballo" }, { emoji: "🦄", name: "unicornio" },
+                { emoji: "🐝", name: "abeja" }, { emoji: "🐛", name: "oruga" },
+                { emoji: "🦋", name: "mariposa" }, { emoji: "🐌", name: "caracol" },
+                { emoji: "🐚", name: "concha de mar" }, { emoji: "🐞", name: "mariquita" },
+                { emoji: "🐜", name: "hormiga" }, { emoji: "🦗", name: "grillo" },
+                { emoji: "🕷", name: "araña" }, { emoji: "🕸", name: "telaraña" },
+                { emoji: "🦂", name: "escorpión" }, { emoji: "🦀", name: "cangrejo" },
+                { emoji: "🦐", name: "camarón" }, { emoji: "🦑", name: "calamar" },
+                { emoji: "🐙", name: "pulpo" }, { emoji: "🦞", name: "langosta" },
+                { emoji: "🐋", name: "ballena" }, { emoji: "🐬", name: "delfín" },
+                { emoji: "🐟", name: "pez" }, { emoji: "🐠", name: "pez tropical" },
+                { emoji: "🐡", name: "pez globo" }, { emoji: "🦈", name: "tiburón" },
+                { emoji: "🐊", name: "cocodrilo" }, { emoji: "🐢", name: "tortuga" },
+                { emoji: "🦎", name: "lagarto" }, { emoji: "🐍", name: "serpiente" },
+                { emoji: "🐲", name: "cara de dragón" }, { emoji: "🐉", name: "dragón" },
+                { emoji: "🦕", name: "saurópodo" }, { emoji: "🦖", name: "T-Rex" },
+                { emoji: "🐳", name: "ballena soltando agua" }, { emoji: "🐌", name: "caracol" },
+                { emoji: "🦥", name: "perezoso" }, { emoji: "🦦", name: "nutria" },
+                { emoji: "🦨", name: "zorrillo" }, { emoji: "🦘", name: "canguro" },
+                { emoji: "🦡", name: "tejón" }, { emoji: "🦔", name: "erizo" },
+                { emoji: "🦇", name: "murciélago" }, { emoji: "🦃", name: "pavo" }
+            ]
+        };
+
+        // ============ ESTADO GLOBAL ============
+        const state = {
+            mode: 'phrases', // 'phrases', 'reflections', 'emojis', 'favorites', 'custom'
+            index: 0,
+            volume: 1.0,
+            autoSpeak: false,
+            vibrate: true,
+            favorites: JSON.parse(localStorage.getItem('aac_favorites')) || [],
+            customPhrases: JSON.parse(localStorage.getItem('aac_custom')) || []
+        };
+
+        // ============ FUNCIONES DE UTILIDAD ============
+        function getCurrentList() {
+            switch(state.mode) {
+                case 'phrases': return DATASETS.phrases;
+                case 'reflections': return DATASETS.reflections;
+                case 'emojis': return DATASETS.emojis;
+                case 'favorites': return state.favorites;
+                case 'custom': return state.customPhrases;
+                default: return DATASETS.phrases;
+            }
+        }
+
+        function getCurrentItem() {
+            const list = getCurrentList();
+            if (list.length === 0) return null;
+            
+            if (state.index < 0) state.index = 0;
+            if (state.index >= list.length) state.index = list.length - 1;
+            
+            return list[state.index];
+        }
+
+        function updateDisplay() {
+            const display = document.getElementById('display');
+            const counter = document.getElementById('itemCounter');
+            const progressBar = document.getElementById('progressBar');
+            const list = getCurrentList();
+            const item = getCurrentItem();
+            
+            // Actualizar contador
+            if (list.length > 0) {
+                counter.textContent = `${state.index + 1}/${list.length}`;
+                const progress = ((state.index + 1) / list.length) * 100;
+                progressBar.style.width = `${progress}%`;
+            } else {
+                counter.textContent = "0/0";
+                progressBar.style.width = "0%";
+            }
+            
+            // Actualizar contenido
+            if (!item) {
+                display.textContent = state.mode === 'favorites' ? 'No hay favoritos' : 
+                                    state.mode === 'custom' ? 'No hay frases personalizadas' : 'No hay contenido';
+                display.className = '';
+                return;
+            }
+            
+            if (state.mode === 'emojis') {
+                display.textContent = item.emoji;
+                display.className = 'emoji-display';
+                display.setAttribute('aria-label', item.name);
+            } else {
+                display.textContent = item;
+                display.className = '';
+                display.removeAttribute('aria-label');
+            }
+            
+            // Actualizar botón de favoritos
+            const favButton = document.getElementById('favButton');
+            const isFavorite = state.favorites.includes(typeof item === 'object' ? item.emoji : item);
+            favButton.innerHTML = isFavorite ? '★ Quitar favorito' : '⭐ Agregar favorito';
+            favButton.className = isFavorite ? 'btn-warning' : 'btn-success';
+            
+            // Actualizar estadísticas
+            updateStats();
+            
+            // Auto-hablar si está activado
+            if (state.autoSpeak) {
+                setTimeout(speakCurrent, 300);
+            }
+            
+            // Vibrar si está activado
+            if (state.vibrate && navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+        }
+
+        function updateModeLabel() {
+            const labels = {
+                'phrases': 'Frases',
+                'reflections': 'Reflexiones', 
+                'emojis': 'Emojis',
+                'favorites': 'Favoritos',
+                'custom': 'Personalizadas'
+            };
+            document.getElementById('modeLabel').textContent = `Modo: ${labels[state.mode]}`;
+        }
+
+        function updateStats() {
+            document.getElementById('favoritesCount').textContent = state.favorites.length;
+            document.getElementById('customCount').textContent = state.customPhrases.length;
+            document.getElementById('totalCount').textContent = getCurrentList().length;
+        }
+
+        // ============ FUNCIONES DE NAVEGACIÓN ============
+        function nextItem() {
+            const list = getCurrentList();
+            if (list.length === 0) return;
+            
+            state.index = (state.index + 1) % list.length;
+            updateDisplay();
+            showToast("Siguiente");
+        }
+
+        function prevItem() {
+            const list = getCurrentList();
+            if (list.length === 0) return;
+            
+            state.index = (state.index - 1 + list.length) % list.length;
+            updateDisplay();
+            showToast("Anterior");
+        }
+
+        function changeMode() {
+            const modes = ['phrases', 'reflections', 'emojis', 'favorites', 'custom'];
+            const currentIndex = modes.indexOf(state.mode);
+            state.mode = modes[(currentIndex + 1) % modes.length];
+            state.index = 0;
+            
+            updateModeLabel();
+            updateDisplay();
+            showToast(`Modo cambiado a: ${state.mode}`);
+        }
+
+        // ============ TEXTO A VOZ ============
+        function speakCurrent() {
+            const item = getCurrentItem();
+            if (!item) return;
+            
+            let textToSpeak = '';
+            if (state.mode === 'emojis') {
+                textToSpeak = item.name;
+            } else {
+                textToSpeak = item;
+            }
+            
+            if (!textToSpeak) return;
+            
+            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.lang = 'es-ES';
+            utterance.volume = state.volume;
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+            
+            // Intentar obtener una voz en español
+            const voices = speechSynthesis.getVoices();
+            const spanishVoice = voices.find(voice => 
+                voice.lang.startsWith('es') || voice.lang.includes('español')
+            );
+            
+            if (spanishVoice) {
+                utterance.voice = spanishVoice;
+            }
+            
+            speechSynthesis.cancel();
+            speechSynthesis.speak(utterance);
+            showToast("Hablando...");
+        }
+
+        // ============ FAVORITOS ============
+        function toggleFavorite() {
+            const item = getCurrentItem();
+            if (!item) return;
+            
+            const itemString = typeof item === 'object' ? item.emoji : item;
+            const index = state.favorites.indexOf(itemString);
+            
+            if (index === -1) {
+                state.favorites.push(itemString);
+                showToast("Agregado a favoritos");
+            } else {
+                state.favorites.splice(index, 1);
+                showToast("Eliminado de favoritos");
+            }
+            
+            // Si estamos en modo favoritos, actualizar el índice
+            if (state.mode === 'favorites') {
+                if (state.index >= state.favorites.length) {
+                    state.index = Math.max(0, state.favorites.length - 1);
+                }
+            }
+            
+            saveToLocalStorage();
+            updateDisplay();
+        }
+
+        function showFavorites() {
+            if (state.mode === 'favorites') {
+                // Si ya estamos en favoritos, volver a frases
+                state.mode = 'phrases';
+            } else {
+                state.mode = 'favorites';
+            }
+            state.index = 0;
+            
+            updateModeLabel();
+            updateDisplay();
+            showToast(state.mode === 'favorites' ? "Mostrando favoritos" : "Volviendo a frases");
+        }
+
+        // ============ FRASES PERSONALIZADAS ============
+        function saveCustomPhrase() {
+            const input = document.getElementById('customInput');
+            const text = input.value.trim();
+            
+            if (!text) {
+                showToast("Escribe una frase primero", "warning");
+                return;
+            }
+            
+            if (state.customPhrases.includes(text)) {
+                showToast("Esta frase ya existe", "warning");
+                return;
+            }
+            
+            state.customPhrases.push(text);
+            saveToLocalStorage();
+            
+            // Cambiar a modo personalizado y mostrar la nueva frase
+            state.mode = 'custom';
+            state.index = state.customPhrases.length - 1;
+            
+            input.value = '';
+            updateModeLabel();
+            updateDisplay();
+            showToast("Frase guardada exitosamente");
+        }
+
+        function deleteCurrent() {
+            if (state.mode !== 'custom' && state.mode !== 'favorites') {
+                showToast("Esta acción solo está disponible en modo Personalizadas o Favoritos", "warning");
+                return;
+            }
+            
+            const list = getCurrentList();
+            if (list.length === 0) return;
+            
+            if (!confirm(`¿Estás seguro de eliminar este elemento?`)) return;
+            
+            if (state.mode === 'custom') {
+                state.customPhrases.splice(state.index, 1);
+            } else if (state.mode === 'favorites') {
+                state.favorites.splice(state.index, 1);
+            }
+            
+            // Ajustar índice si es necesario
+            if (state.index >= list.length - 1) {
+                state.index = Math.max(0, list.length - 2);
+            }
+            
+            saveToLocalStorage();
+            updateDisplay();
+            showToast("Elemento eliminado");
+        }
+
+        function editCurrent() {
+            if (state.mode !== 'custom') {
+                showToast("Solo puedes editar frases personalizadas", "warning");
+                return;
+            }
+            
+            const list = getCurrentList();
+            if (list.length === 0) return;
+            
+            const newText = prompt("Editar frase:", list[state.index]);
+            if (newText && newText.trim()) {
+                state.customPhrases[state.index] = newText.trim();
+                saveToLocalStorage();
+                updateDisplay();
+                showToast("Frase actualizada");
+            }
+        }
+
+        // ============ CONFIGURACIÓN ============
+        function updateVolume(value) {
+            state.volume = value / 100;
+            document.getElementById('volumeValue').textContent = `${value}%`;
+            showToast(`Volumen: ${value}%`);
+        }
+
+        function toggleAutoSpeak() {
+            state.autoSpeak = document.getElementById('autoSpeakToggle').checked;
+            showToast(`Auto-hablar: ${state.autoSpeak ? 'ON' : 'OFF'}`);
+        }
+
+        function toggleVibrate() {
+            state.vibrate = document.getElementById('vibrateToggle').checked;
+            showToast(`Vibración: ${state.vibrate ? 'ON' : 'OFF'}`);
+        }
+
+        // ============ ALMACENAMIENTO ============
+        function saveToLocalStorage() {
+            localStorage.setItem('aac_favorites', JSON.stringify(state.favorites));
+            localStorage.setItem('aac_custom', JSON.stringify(state.customPhrases));
+        }
+
+        function clearAllData() {
+            if (!confirm("¿Estás seguro de eliminar TODOS los datos?\nEsto borrará favoritos y frases personalizadas.")) {
+                return;
+            }
+            
+            localStorage.removeItem('aac_favorites');
+            localStorage.removeItem('aac_custom');
+            
+            state.favorites = [];
+            state.customPhrases = [];
+            
+            if (state.mode === 'favorites' || state.mode === 'custom') {
+                state.mode = 'phrases';
+                state.index = 0;
+                updateModeLabel();
+            }
+            
+            updateDisplay();
+            showToast("Todos los datos han sido eliminados", "danger");
+        }
+
+        // ============ NOTIFICACIONES ============
+        let toastTimeout;
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            
+            // Estilos según tipo
+            const styles = {
+                'info': { background: 'rgba(21, 101, 192, 0.95)', color: 'white' },
+                'success': { background: 'rgba(76, 175, 80, 0.95)', color: 'white' },
+                'warning': { background: 'rgba(255, 152, 0, 0.95)', color: 'white' },
+                'danger': { background: 'rgba(244, 67, 54, 0.95)', color: 'white' }
+            };
+            
+            const style = styles[type] || styles['info'];
+            toast.style.background = style.background;
+            toast.style.color = style.color;
+            
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // ============ INICIALIZACIÓN ============
+        function init() {
+            // Configurar controles
+            document.getElementById('volumeSlider').value = state.volume * 100;
+            document.getElementById('volumeValue').textContent = `${state.volume * 100}%`;
+            document.getElementById('autoSpeakToggle').checked = state.autoSpeak;
+            document.getElementById('vibrateToggle').checked = state.vibrate;
+            
+            // Asignar eventos del teclado
+            document.addEventListener('keydown', (e) => {
+                switch(e.key) {
+                    case 'ArrowRight':
+                    case ' ':
+                        e.preventDefault();
+                        nextItem();
+                        break;
+                    case 'ArrowLeft':
+                        e.preventDefault();
+                        prevItem();
+                        break;
+                    case 'Enter':
+                        e.preventDefault();
+                        speakCurrent();
+                        break;
+                    case 'm':
+                    case 'M':
+                        e.preventDefault();
+                        changeMode();
+                        break;
+                    case 'f':
+                    case 'F':
+                        e.preventDefault();
+                        toggleFavorite();
+                        break;
+                }
+            });
+            
+            // Inicializar síntesis de voz
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = () => {
+                    // Las voces están cargadas
+                };
+            }
+            
+            // Mostrar instrucciones iniciales
+            showToast("¡Bienvenido! Usa las flechas ← → para navegar", "info");
+            
+            // Renderizar inicial
+            updateModeLabel();
+            updateDisplay();
+        }
+
+        // ============ EXPORTAR FUNCIONES GLOBALES ============
+        window.prevItem = prevItem;
+        window.nextItem = nextItem;
+        window.speakCurrent = speakCurrent;
+        window.changeMode = changeMode;
+        window.toggleFavorite = toggleFavorite;
+        window.showFavorites = showFavorites;
+        window.saveCustomPhrase = saveCustomPhrase;
+        window.deleteCurrent = deleteCurrent;
+        window.editCurrent = editCurrent;
+        window.updateVolume = updateVolume;
+        window.toggleAutoSpeak = toggleAutoSpeak;
+        window.toggleVibrate = toggleVibrate;
+        window.clearAllData = clearAllData;
+
+        // Iniciar la aplicación
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

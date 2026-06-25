@@ -1,0 +1,63 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eef3ff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.app {
+  width: 100%;
+  max-width: 450px;
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+#textDisplay {
+  background: #1976d2;
+  color: white;
+  font-size: 22px;
+  padding: 20px;
+  border-radius: 12px;
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  background: #e3f2fd;
+  font-weight: bold;
+}
+
+#btnSpeak {
+  background: #0d47a1;
+  color: white;
+}
+
+.controls {
+  margin: 10px 0;
+}
+
+.add {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
