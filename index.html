@@ -1050,9 +1050,9 @@ const recientesEl = document.getElementById('recientes');
 let volumen=1, auto=false, bloqueado=false, vozMasculina=null;
 
 function cargarVoz(){const voces=speechSynthesis.getVoices();const es=voces.filter(v=>v.lang&&v.lang.startsWith('es'));const masc=/jorge|diego|pablo|carlos|enrique|miguel|juan|oscar/i;const fem=/paulina|mónica|monica|lucía|lucia|elena|laura|isabel|sofía|sofia|female|mujer/i;vozMasculina=es.find(v=>masc.test(v.name)&&!fem.test(v.name))||es.find(v=>!fem.test(v.name))||voces[0]}
-speechSynthesis.onvoiceschanged=cargarVoz; cargarVoz();
+speechSynthesis.onvoiceschanged=cargarVoz; setTimeout(cargarVoz,500); document.body.addEventListener('click',cargarVoz,{once:true});
 
-function hablar(texto){if(!texto)return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(texto);u.lang='es-AR';u.rate=0.9;u.pitch=0.8;u.volume=volumen;if(vozMasculina)u.voice=vozMasculina;speechSynthesis.speak(u);guardarReciente(texto)}
+function hablar(texto){if(!texto)return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(texto);u.lang='es-ES';u.rate=0.88;u.pitch=0.65;u.volume=volumen;if(!vozMasculina)cargarVoz();if(vozMasculina){u.voice=vozMasculina;u.pitch=0.75}else{u.pitch=0.55}speechSynthesis.speak(u);guardarReciente(texto)}
 function mostrar(){if(!lista.length){tarjeta.textContent='Sin frases';return}indice=(indice+lista.length)%lista.length;tarjeta.textContent=lista[indice].texto;if(auto)hablar(lista[indice].texto)}
 function guardarReciente(t){let r=JSON.parse(localStorage.getItem('habla_recientes')||'[]');r=r.filter(x=>x!==t);r.unshift(t);localStorage.setItem('habla_recientes',JSON.stringify(r.slice(0,6)));pintarRecientes()}
 function pintarRecientes(){recientesEl.innerHTML='';JSON.parse(localStorage.getItem('habla_recientes')||'[]').forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>hablar(t);recientesEl.appendChild(b)})}
